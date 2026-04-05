@@ -111,25 +111,46 @@ After deploy:
 4. Add Anthropic API key in Credentials
 5. Activate → Share the form URL with anyone!
 
-### Option 2: Render (Free Tier)
+### Option 2: Render (Free — One-Click Deploy)
 
-1. Go to https://render.com
-2. New → Web Service → Connect your GitHub repo
-3. Settings:
-   - **Runtime**: Docker
-   - **Free plan**: Select it
-4. Environment variables:
-   ```
-   N8N_HOST=0.0.0.0
-   N8N_PORT=10000
-   N8N_PROTOCOL=https
-   WEBHOOK_URL=https://your-app.onrender.com/
-   N8N_SECURE_COOKIE=false
-   ```
-5. Deploy → Get public URL
+This repo includes a `render.yaml` Blueprint that auto-configures everything.
 
-**Free tier**: 750 hours/month + free PostgreSQL
-**Note**: Free tier sleeps after 15 min inactivity (wakes on request)
+**One-Click Deploy:**
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/1998avinashsahu/ai-resume-builder)
+
+**Or manually:**
+
+1. Go to https://render.com → Sign up (free)
+2. Click **New** → **Blueprint**
+3. Connect your GitHub → Select `ai-resume-builder` repo
+4. Render reads `render.yaml` and auto-creates:
+   - n8n web service (free tier)
+   - PostgreSQL database (free tier)
+   - All environment variables auto-configured
+5. Click **Deploy Blueprint** → Wait 5-10 minutes
+6. Your public URL: `https://ai-resume-builder-XXXX.onrender.com`
+
+**After deploy:**
+1. Open your Render URL
+2. Create n8n account (first time)
+3. **Workflows** → **Import from File** → upload `n8n-workflow.json`
+4. **Credentials** → **New** → **Anthropic** → paste your API key
+5. Open both AI nodes → select the Anthropic credential
+6. **Activate** the workflow (green toggle)
+7. Copy the Form URL → Share with anyone!
+
+**What render.yaml auto-configures:**
+| Resource | Plan | Details |
+|----------|------|---------|
+| n8n Web Service | Free | Docker image, port 10000, HTTPS |
+| PostgreSQL DB | Free | Auto-connected to n8n, encryption key generated |
+| Environment | Auto | DB credentials, timezone, protocol — all set |
+
+**Free tier limits:**
+- Web service sleeps after 15 min inactivity (wakes on next request — ~30s cold start)
+- Free database expires after 30 days (upgrade to $7/mo to keep it)
+- 750 free compute hours/month
 
 ### Option 3: VPS (Full Control — $4-6/month)
 
@@ -202,10 +223,11 @@ ngrok http 5678
 
 ```
 ai-resume-builder/
-├── docker-compose.yml             # One-command local setup
+├── docker-compose.yml             # Local setup: docker compose up -d
 ├── setup.sh                       # Interactive setup script
-├── Dockerfile                     # For Railway/Render deploy
+├── Dockerfile                     # For Railway/Render cloud deploy
 ├── railway.json                   # Railway deploy config
+├── render.yaml                    # Render Blueprint (one-click deploy)
 ├── n8n-workflow.json              # Import this into n8n
 ├── prompts/
 │   ├── optimize-resume.md         # ATS optimization prompt (customizable)
